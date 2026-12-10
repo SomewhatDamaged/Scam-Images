@@ -13,6 +13,8 @@ An API endpoint has been set up:
 
 Simple endpoint: `https://api.excessive.space/v1/hashcompare?hash=<64char_hash>`
 
+It has an optional `distance` parameter that defaults to 4. This sets the target for "is the distance less than or equal to this number".
+
 This will return json with either a `result` or `error` key. 
 
 A `result` of `true` indicates a match to within 4 hamming distance of a scam image. `false` indicates it is outside this range.
