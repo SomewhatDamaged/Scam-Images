@@ -13,22 +13,28 @@ def make_folder_from_file(file_path) -> str:
         return ""
     return path
 
-def make_folder(file_path: str) -> bool:
+def make_folder(file_path: str) -> str:
     file_path = str.replace(file_path, ":", "-")
     print(f"making folder: {file_path}")
     for _ in range(5):
-        try:
-            os.makedirs(file_path)
-        except OSError:
-            continue
-        return True
+        os.makedirs(file_path)
+        return file_path
     print("I don't know what to say here. This shouldn't happen. PANIK!")
-    return False
+    return ""
+
+def open_folder(folder_path: str):
+    if os.name != "nt": # check if not windows
+        return
+    from pathlib import Path
+    folder_path = Path(folder_path).resolve()
+    print(f"opening folder: {folder_path}")
+    os.startfile(folder_path)
 
 def main():
     time: str = generate(datetime.now(tz=timezone.utc))
     folder_name: str = f"../images/{time}-{randint(1000,9999)}/"
-    make_folder(folder_name)
+    folder_name = make_folder(folder_name)
+    open_folder(folder_name)
     print(f"Made folder: {folder_name}")
 
 if __name__ == "__main__":
