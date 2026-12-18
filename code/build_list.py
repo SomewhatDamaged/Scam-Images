@@ -208,7 +208,7 @@ def update_phash_and_dimensions(client: Cloudflare, kv_config: dict, hashes_and_
                                                   account_id=kv_config["ACCOUNT_ID"])
         client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR2_TS"],
                                            namespace_id=kv_config["NAMESPACE_ID"],
-                                           value=datetime.now(timezone.utc).isoformat(),
+                                           value=datetime.now(timezone.utc).isoformat().encode('utf-8'),
                                            account_id=kv_config["ACCOUNT_ID"])
         return return_value
     else:
