@@ -2,6 +2,7 @@ import glob
 import json
 from copy import deepcopy
 from typing import Union
+from datetime import datetime, timezone
 
 import imagehash
 from cloudflare.types.kv.namespaces import ValueUpdateResponse
@@ -162,20 +163,10 @@ def main(force_reduced_output: bool = False) -> None:
         with open("../hashes.json", "w") as hash_file:
             json.dump(hashes, hash_file, ensure_ascii=False, indent=4)
     client = Cloudflare(api_token=kv_config["CLOUDFLARE_API_TOKEN"])
-    response_a1 = None
     response_b1 = None
     response_c1 = None
-    response_a2 = ""
     response_b2 = ""
     response_c2 = ""
-    if len(old_hashes) < len(hashes) or force_reduced_output:
-        if old_hash_string:
-            response_a1 = update_phash(client=client, kv_config=kv_config, hash_string=old_hash_string, backup=True)
-        else:
-            response_a1 = None
-        response_a2 = update_phash(client=client, kv_config=kv_config, hash_string=hash_string)
-    else:
-        print("Hash list same or smaller.")
     if len(old_hashes_and_dimensions) < len(hashes_and_dimensions) or force_reduced_output:
         if old_hashes_and_dimensions_string:
             response_b1 = update_phash_and_dimensions(client=client, kv_config=kv_config, hashes_and_dimensions_string=old_hashes_and_dimensions_string, backup=True)
@@ -193,12 +184,6 @@ def main(force_reduced_output: bool = False) -> None:
     else:
         print("Hash and dimensions list same or smaller.")
 
-    if response_a1:
-        print(f"Response: \n{response_a1}")
-    elif response_a2 is None:
-        print("Cloudflare kv updated for hash list!")
-    if response_a2:
-        print(f"Response: \n{response_a2}")
     if response_b1:
         print(f"Response: \n{response_b1}")
     elif response_b2 is None:
@@ -212,31 +197,20 @@ def main(force_reduced_output: bool = False) -> None:
     if response_c2:
         print(f"Response: \n{response_c2}")
 
-
-def update_phash(client: Cloudflare, kv_config: dict, hash_string: str, backup: bool = False) -> Union[str, None, ValueUpdateResponse]:
-    if not hash_string:
-        print("No hash string")
-        return "Not updated"
-    if not backup:
-        return client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR1"],
-                                                  namespace_id=kv_config["NAMESPACE_ID"],
-                                                  value=hash_string.encode('utf-8'),
-                                                  account_id=kv_config["ACCOUNT_ID"])
-    else:
-        return client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR1"] + "_backup",
-                                                  namespace_id=kv_config["NAMESPACE_ID"],
-                                                  value=hash_string.encode('utf-8'),
-                                                  account_id=kv_config["ACCOUNT_ID"])
-
 def update_phash_and_dimensions(client: Cloudflare, kv_config: dict, hashes_and_dimensions_string: str, backup: bool = False) -> Union[str, None, ValueUpdateResponse]:
     if not hashes_and_dimensions_string:
         print("No hashes and dimensions string")
         return "Not updated"
     if not backup:
-        return client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR2"],
+        return_value = client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR2"],
                                                   namespace_id=kv_config["NAMESPACE_ID"],
                                                   value=hashes_and_dimensions_string.encode('utf-8'),
                                                   account_id=kv_config["ACCOUNT_ID"])
+        client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR2_TS"],
+                                           namespace_id=kv_config["NAMESPACE_ID"],
+                                           value=datetime.now(timezone.utc).isoformat(),
+                                           account_id=kv_config["ACCOUNT_ID"])
+        return return_value
     else:
         return client.kv.namespaces.values.update(key_name=kv_config["KV_PAIR2"] + "_backup",
                                                   namespace_id=kv_config["NAMESPACE_ID"],
