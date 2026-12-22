@@ -1,20 +1,17 @@
 import os
 
-from pyrfc3339 import generate
 from datetime import datetime, timezone
 from random import randint
 
 def make_folder_from_file(file_path) -> str:
     modified_time: float | int = os.path.getmtime(file_path)
-    modified_time: datetime = datetime.fromtimestamp(modified_time, timezone.utc)
-    modified_time: str = generate(modified_time).replace(":", "-")
+    modified_time: str = datetime.fromtimestamp(modified_time, timezone.utc).isoformat(timespec='seconds').replace(":", "-")
     path = f"../images/{modified_time}-{randint(1000,9999)}/"
     if not make_folder(path):
         return ""
     return path
 
 def make_folder(file_path: str) -> str:
-    file_path = str.replace(file_path, ":", "-")
     print(f"making folder: {file_path}")
     for _ in range(5):
         os.makedirs(file_path)
@@ -31,7 +28,7 @@ def open_folder(folder_path: str):
     os.startfile(folder_path)
 
 def main():
-    time: str = generate(datetime.now(tz=timezone.utc))
+    time: str = datetime.now(timezone.utc).isoformat(timespec='seconds').replace(":", "-")
     folder_name: str = f"../images/{time}-{randint(1000,9999)}/"
     folder_name = make_folder(folder_name)
     open_folder(folder_name)
